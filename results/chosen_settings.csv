@@ -1,0 +1,7 @@
+task,model,window,epochs
+return,RNN,10,11
+return,LSTM,60,15
+return,multivariate LSTM,60,2
+volatility,RNN,60,6
+volatility,LSTM,30,10
+volatility,multivariate LSTM,60,16

@@ -109,10 +109,25 @@ The first run downloads the prices into `data/`, which is not committed. Yahoo r
 adjusted prices over time and `yfinance` is an unofficial client, so a later download can
 give slightly different numbers.
 
+## Browse it in a browser
+
+```powershell
+.\.venv\Scripts\python.exe -m streamlit run app/main.py
+```
+
+Three pages: prices with the indicators the models use, the return forecasts against the
+actual next close, and the volatility forecasts. It runs on your machine only and reads
+the cached prices and `results/`; it trains nothing. The forecast lines need the daily
+files in `results/` (`daily_returns.csv`, `daily_variance.csv`), which
+`python -m stockpred.export` writes in about fifteen minutes by repeating the choices of
+notebooks 03 to 07. Usage statistics are switched off in `.streamlit/config.toml`.
+
 ## Layout
 
 ```
-src/stockpred/   data, features, windows, models, experiment, evaluate, volatility
+src/stockpred/   data, features, windows, models, experiment, evaluate, volatility,
+                 export (daily forecasts), browse and views (the app's tables and pages)
+app/main.py      the Streamlit app
 notebooks/       the seven stages above
 tests/           leakage, windowing and indicator checks on synthetic data
 results/         result tables written by the notebooks
