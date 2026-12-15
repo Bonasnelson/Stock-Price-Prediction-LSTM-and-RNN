@@ -1,0 +1,37 @@
+# Secrets and private data
+.env
+.env.*
+!.env.example
+secrets/
+*.pem
+*.key
+/data/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Node
+node_modules/
+.npm/
+dist/
+build/
+coverage/
+
+# Editor and system
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs and temporary files
+*.log
+.tmp/
+tmp/
