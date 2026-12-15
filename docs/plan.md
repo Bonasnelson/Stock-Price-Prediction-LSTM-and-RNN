@@ -1,0 +1,51 @@
+# Plan: AAPL price prediction with RNN and LSTM
+
+Status: Done. Date: 2026-12-14. Results are in the [README](../README.md).
+
+## Problem and outcome
+Take AAPL daily data, train RNN and LSTM models, and report whether they beat a naive
+guess. A price chart can look accurate while a model only repeats the previous close,
+so the models predict the next day's log return and every result is shown next to the
+naive one.
+
+## Scope
+In: neural network basics, data loading, feature scaling and windows, RNN, LSTM,
+multivariate LSTM with technical indicators, evaluation.
+
+Out: trading signals or backtests, live prediction, deployment, a web app, the other
+projects in the series.
+
+## Design
+```
+src/stockpred/   data, features, windows, models, experiment, evaluate
+notebooks/       one per stage, calling the code in src/
+tests/           leakage, windowing and indicator checks
+data/            cached download, not committed
+```
+
+- **Data:** daily AAPL prices, 2010-01-01 to 2026-11-30, cached locally.
+- **Split by date:** tune on 2010-2023 with rolling validation (2021, 2022, 2023), then
+  test once on January 2024 to November 2026. Scalers are fitted on training data only.
+- **Comparisons:** "tomorrow equals today", average training return, ARIMA, and "always
+  up" for direction.
+- **Metrics:** MAE, RMSE and direction accuracy, averaged over five seeds.
+- **Indicators:** written in pandas with tests (moving averages, RSI, MACD, Bollinger
+  bands, ATR, volume).
+- **Stack:** Python 3.12, TensorFlow/Keras, NumPy, pandas, statsmodels, yfinance,
+  matplotlib, Jupyter, pytest. `pandas-datareader` and `pandas_ta` are not used.
+
+## Phases
+
+| # | Deliverable | Verified by | Status |
+|---|---|---|---|
+| 1 | Environment with pinned versions | Imports work, tests run | Done |
+| 2 | Neural network basics on a Keras example dataset | Notebook runs top to bottom | Done |
+| 3 | Data download and checks | Row counts, gaps and duplicates reported | Done |
+| 4 | Scaling, windows and naive comparisons | Tests show no future data leaks in | Done |
+| 5 | RNN, with multi-day sequence generation | Scored against the comparisons | Done |
+| 6 | LSTM, same setup | Same scores, side by side with the RNN | Done |
+| 7 | Indicators and multivariate LSTM (next-day return and up/down) | Indicator tests, test-period results, README | Done |
+
+## Risks
+- Daily returns are close to unpredictable; weak results are reported as they are.
+- `yfinance` is unofficial and can break, so the download is cached.
