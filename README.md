@@ -5,7 +5,9 @@ indicators, using Keras and TensorFlow.
 
 **Result: none of the networks beats "tomorrow's price equals today's" by more than
 noise.** A chart of predicted prices looks accurate, but the simple guess looks just as
-accurate. This is a learning project, not trading or investment advice.
+accurate. Forecasting how large the next move will be works better: an LSTM with
+indicators scores clearly better than the strongest simple method (see
+[Volatility](#volatility)). This is a learning project, not trading or investment advice.
 
 ## Results
 
@@ -28,6 +30,35 @@ Lower is better. Every interval includes zero, so no difference is clear.
 - **20 days ahead:** generated sequences have a mean price error of 12.93 USD (RNN) and
   13.10 (LSTM), against 13.50 for a flat price. Adding the average training return each
   day gives 12.85, so the gain comes from the upward trend alone.
+
+## Volatility
+
+The same period, forecasting the next day's variance. The target is the squared overnight
+return plus the Garman-Klass estimate from open, high, low and close. The score is QLIKE
+(lower is better), which penalises forecasts that are too low and suits a noisy target.
+Models with parameters are fitted before 2024, and each is rescaled by one factor measured
+on training days. Network results are averages over five seeds.
+
+| Forecast | QLIKE | Volatility error (% points) | QLIKE change vs HAR (95% interval) |
+|---|---|---|---|
+| Same as today | 0.792 | 0.638 | 0.325 (0.218 to 0.438) |
+| 22-day average | 0.603 | 0.678 | 0.136 (0.049 to 0.233) |
+| Weighted average (0.94) | 0.567 | 0.663 | 0.099 (0.034 to 0.178) |
+| HAR | 0.467 | 0.624 | 0 |
+| GARCH(1,1) | 0.531 | 0.607 | 0.063 (-0.005 to 0.160) |
+| RNN | 0.461 | 0.620 | -0.006 (-0.029 to 0.017) |
+| LSTM | 0.449 | 0.613 | -0.019 (-0.035 to -0.002) |
+| LSTM with indicators | 0.416 | 0.557 | -0.051 (-0.098 to -0.014) |
+
+- HAR is a linear model on the last day, week and month of variance, and is the hardest
+  simple method to beat here. The LSTM with indicators beats it in each test year, but
+  by little in 2025.
+- HAR sees only past variance, while the LSTM with indicators also sees returns and
+  volume, so the gain may come from those inputs and not from the network. The plain
+  LSTM beats HAR by an interval that only just excludes zero, and seven methods were
+  compared with HAR without any adjustment for that.
+- The target is an estimate from four daily prices, not volatility measured from intraday
+  data.
 
 ## Approach
 
@@ -52,6 +83,7 @@ Lower is better. Every interval includes zero, so no difference is clear.
 | [04](notebooks/04_rnn.ipynb) | RNN and multi-day sequences |
 | [05](notebooks/05_lstm.ipynb) | LSTM and multi-day sequences |
 | [06](notebooks/06_multivariate_lstm.ipynb) | LSTM with indicators, return and up/down labels |
+| [07](notebooks/07_volatility.ipynb) | Next-day variance: HAR, GARCH, RNN and LSTM |
 
 ## Run it
 
@@ -65,7 +97,7 @@ py -3.12 -m venv .venv
 ```
 
 Run the notebooks in order; later ones read tables that earlier ones save in `results/`.
-Training runs on the CPU and takes about ten minutes in total.
+Training runs on the CPU and takes about fifteen minutes in total.
 
 The first run downloads the prices into `data/`, which is not committed. Yahoo revises
 adjusted prices over time and `yfinance` is an unofficial client, so a later download can
@@ -74,8 +106,8 @@ give slightly different numbers.
 ## Layout
 
 ```
-src/stockpred/   data, features, windows, models, experiment, evaluate
-notebooks/       the six stages above
+src/stockpred/   data, features, windows, models, experiment, evaluate, volatility
+notebooks/       the seven stages above
 tests/           leakage, windowing and indicator checks on synthetic data
 results/         result tables written by the notebooks
 docs/plan.md     project plan

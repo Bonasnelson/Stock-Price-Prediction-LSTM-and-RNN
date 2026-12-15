@@ -59,7 +59,7 @@ def split_windows(
     Evaluation windows may reach back into the training period for their inputs,
     as they would in real use. Scalers see training rows only.
     """
-    if task not in ("return", "up"):
+    if task not in ("return", "up", "volatility"):
         raise ValueError(f"unknown task: {task}")
     dates = dataset["target_date"]
     is_train = (dates < eval_start).to_numpy()
@@ -75,12 +75,13 @@ def split_windows(
     feature_scaler = Scaler.fit(values[is_train])
     scaled = feature_scaler.transform(values)
 
-    if task == "return":
-        target = dataset["target_return"].to_numpy(dtype=float)
-        target_scaler = Scaler.fit(target[is_train])
-    else:
+    if task == "up":
         target = dataset["target_up"].to_numpy(dtype=float)
         target_scaler = Scaler(np.array(0.0), np.array(1.0))
+    else:
+        column = "target_return" if task == "return" else "target_log_variance"
+        target = dataset[column].to_numpy(dtype=float)
+        target_scaler = Scaler.fit(target[is_train])
     scaled_target = target_scaler.transform(target).astype("float32")
 
     return Split(

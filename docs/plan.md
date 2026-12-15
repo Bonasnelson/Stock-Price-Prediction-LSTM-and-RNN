@@ -49,3 +49,22 @@ data/            cached download, not committed
 ## Risks
 - Daily returns are close to unpredictable; weak results are reported as they are.
 - `yfinance` is unofficial and can break, so the download is cached.
+
+# Plan: volatility forecasting
+
+Status: Done. Approved 2026-12-15. Results are in the [README](../README.md#volatility).
+
+**Goal:** forecast the next trading day's variance and test whether a network beats simple methods.
+
+- **Target:** squared overnight return plus the Garman-Klass estimate from open, high, low and close, modelled in logs.
+- **Comparisons:** same as today, 22-day average, exponentially weighted average (0.94), HAR, GARCH(1,1) with the `arch` library.
+- **Networks:** RNN and LSTM on past variance; LSTM with the indicators added.
+- **Score:** QLIKE, plus the error in daily volatility percentage points.
+- **Evaluation:** window chosen on 2021-2023 folds, test from 2024, 5 seeds, block bootstrap intervals.
+- **Success:** a network beats HAR only if the interval for the difference excludes zero.
+- **Limits:** the 2024-2026 returns had already been seen; no volatility setting is chosen from that period. The target is an estimate from daily prices.
+
+| # | Deliverable | Verified by | Status |
+|---|---|---|---|
+| 1 | Variance estimate, comparisons and score | Tests, including leakage checks | Done |
+| 2 | Notebook 07 and README results | Notebook runs top to bottom | Done |
