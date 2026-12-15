@@ -69,3 +69,20 @@ Status: Done. Approved 2026-12-15. Results are in the [README](../README.md#vola
 |---|---|---|---|
 | 1 | Variance estimate, comparisons and score | Tests, including leakage checks | Done |
 | 2 | Notebook 07 and README results | Notebook runs top to bottom | Done |
+
+# Plan: Streamlit app
+
+Status: Built, awaiting merge. Approved 2026-12-15.
+
+**Goal:** browse prices, indicators and forecasts in a browser, on the user's machine only.
+
+- **Pages:** prices and indicators (date range, close with 10 and 50 day averages and Bollinger bands, RSI, MACD, volume); return forecasts (predicted against actual next close, scores, whether anything beats naive); volatility (forecast against estimated actual, QLIKE table).
+- **Forecasts:** read from `results/daily_returns.csv` and `results/daily_variance.csv`, written once by `python -m stockpred.export`, which repeats the choices of notebooks 03 to 07. The app trains nothing.
+- **Charts:** Altair (shipped with Streamlit). Network lines are averages over five seeds; the tables average the per-seed scores.
+- **Tests:** table logic on synthetic data; the pages run with Streamlit's `AppTest`.
+- **Out of scope:** forecasts beyond the data's end (30 November 2026), other tickers, training in the app, deployment.
+
+| # | Deliverable | Verified by | Status |
+|---|---|---|---|
+| 1 | Daily forecast export | Tests on synthetic data, then one real run | Done |
+| 2 | The three pages | AppTest, real data, server start | Done |
