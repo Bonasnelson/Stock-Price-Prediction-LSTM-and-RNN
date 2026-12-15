@@ -67,7 +67,11 @@ def horizon_errors(split: Split, models: list, steps: int = 20, every: int = 20)
     adds the average training return every day, so a model that only learned that
     the price tends to rise scores the same as "drift".
     """
+    if split.columns != ["log_return"] or split.task != "return":
+        raise ValueError("sequences need a split on ['log_return'] with task 'return'")
     rows = split.eval_rows
+    if len(rows) < steps:
+        raise ValueError(f"only {len(rows)} evaluation days, fewer than steps={steps}")
     first = np.arange(0, len(rows) - steps + 1, every)
     close = rows["close"].to_numpy()[first, None]
     returns = rows["target_return"].to_numpy()

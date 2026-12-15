@@ -42,6 +42,8 @@ class Split:
     eval_rows: pd.DataFrame
     feature_scaler: Scaler
     target_scaler: Scaler
+    columns: list[str]
+    task: str
 
 
 def split_windows(
@@ -90,4 +92,6 @@ def split_windows(
         eval_rows=dataset.iloc[eval_ends],
         feature_scaler=feature_scaler,
         target_scaler=target_scaler,
+        columns=list(columns),
+        task=task,
     )

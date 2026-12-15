@@ -67,8 +67,10 @@ def test_arima_forecasts_do_not_see_the_future(prices):
     before, _ = evaluate.arima_forecast(dataset, START, END, (1, 0, 0))
     after, _ = evaluate.arima_forecast(changed, START, END, (1, 0, 0))
     rows = dataset[(dataset["target_date"] >= START) & (dataset["target_date"] < END)]
-    unchanged = (rows["target_date"] < "2023-10-01").to_numpy()
-    np.testing.assert_allclose(before[unchanged], after[unchanged])
+    # The first changed day counts too: its own return is not known when it is forecast.
+    first_changed = (rows["target_date"] >= "2023-10-01").to_numpy().argmax()
+    np.testing.assert_allclose(before[: first_changed + 1], after[: first_changed + 1])
+    assert not np.allclose(before[first_changed + 1 :], after[first_changed + 1 :])
 
 
 @pytest.mark.parametrize("kind", ["rnn", "lstm"])
@@ -93,6 +95,22 @@ def test_horizon_errors_on_known_prices(prices):
     assert paths.shape == (len(first), 3)
     row = split.eval_rows.iloc[0]
     assert paths[0, 0] == pytest.approx(row["close"])
+
+
+@pytest.mark.parametrize(
+    "columns, task, steps, message",
+    [
+        (["rsi_14"], "return", 3, "log_return"),
+        (["log_return"], "up", 3, "task 'return'"),
+        (["log_return"], "return", 500, "fewer than steps"),
+    ],
+)
+def test_horizon_errors_rejects_unusable_splits(prices, columns, task, steps, message):
+    split = windows.split_windows(
+        features.build_dataset(prices), columns, START, END, window=5, task=task
+    )
+    with pytest.raises(ValueError, match=message):
+        experiment.horizon_errors(split, [], steps=steps)
 
 
 def test_sequences_need_a_single_input():

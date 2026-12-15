@@ -82,8 +82,12 @@ def build_features(prices: pd.DataFrame) -> pd.DataFrame:
     features["bollinger_position"] = ((close - lower) / band).where(band > 0, 0.5).where(band.notna())
     features["bollinger_width"] = band / close
     features["atr_14"] = atr(prices["high"], prices["low"], close) / close
-    features["volume_ratio"] = volume / sma(volume, 20)
-    features["obv_flow"] = obv(close, volume).diff(10) / volume.rolling(10).sum()
+    # A stretch with no trading gets a neutral value. Leaving it undefined would drop
+    # those days and join days that are not next to each other.
+    volume_ratio = volume / sma(volume, 20)
+    features["volume_ratio"] = volume_ratio.mask(volume.rolling(20).max() == 0, 1.0)
+    obv_flow = obv(close, volume).diff(10) / volume.rolling(10).sum()
+    features["obv_flow"] = obv_flow.mask(volume.rolling(10).max() == 0, 0.0)
     return features[FEATURE_COLUMNS]
 
 

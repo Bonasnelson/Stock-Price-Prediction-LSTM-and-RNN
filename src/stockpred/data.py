@@ -60,14 +60,23 @@ def load_prices(
     data_dir: Path = DATA_DIR,
     refresh: bool = False,
 ) -> pd.DataFrame:
-    """Read the cached file, downloading it first if needed."""
+    """Read the cached file, downloading it first if needed.
+
+    A range that has not finished yet is downloaded every time and never cached,
+    because a cached copy would miss the days that come later.
+    """
     path = Path(data_dir) / f"{ticker}_{start}_{end}.csv"
-    if path.exists() and not refresh:
+    finished = pd.Timestamp(end) < pd.Timestamp.today().normalize()
+    if finished and path.exists() and not refresh:
         frame = pd.read_csv(path, index_col="date", parse_dates=["date"])
         check_prices(frame)
         return frame
     frame = download_prices(ticker, start, end)
     check_prices(frame)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    frame.to_csv(path)
+    if finished:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        # Write beside the target and swap, so an interrupted run leaves no partial cache.
+        temporary = path.with_name(path.name + ".tmp")
+        frame.to_csv(temporary)
+        temporary.replace(path)
     return frame

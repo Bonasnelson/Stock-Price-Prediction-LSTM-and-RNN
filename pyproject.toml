@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "stockpred"
 version = "0.1.0"
 description = "Stock price prediction with RNN and LSTM networks"
-requires-python = ">=3.12"
+requires-python = ">=3.12,<3.15"  # TensorFlow 2.22 has no builds for 3.15
 
 [tool.setuptools.packages.find]
 where = ["src"]
