@@ -1,0 +1,2 @@
+model,mae_return,rmse_return,mae_price,rmse_price,direction_accuracy,share_predicted_up,mae_return_seed_std,mae_vs_naive,mae_vs_naive_low,mae_vs_naive_high
+multivariate LSTM,0.011707718924603604,0.017108513037244543,2.816964389384993,4.072888709094654,0.5151846785225718,0.7668946648426813,4.23945665122557e-05,-2.5976994852353865e-06,-8.589707453684226e-05,7.99472614553286e-05

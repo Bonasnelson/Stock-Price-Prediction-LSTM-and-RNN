@@ -1,0 +1,8 @@
+metric,multivariate LSTM
+accuracy,0.517920656634747
+accuracy_low,0.4834473324213406
+accuracy_high,0.5529480164158687
+accuracy_seed_std,0.007320978473466282
+always_up_accuracy,0.5376196990424077
+share_predicted_up,0.8079343365253078
+days,731.0
