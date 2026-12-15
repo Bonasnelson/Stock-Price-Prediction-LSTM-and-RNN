@@ -9,7 +9,7 @@ import pandas as pd
 from arch import arch_model
 
 from stockpred.evaluate import block_bootstrap_interval
-from stockpred.features import build_dataset
+from stockpred.features import FEATURE_COLUMNS, build_dataset
 from stockpred.windows import Split
 
 # Guards the logarithm against a day with no price movement at all.
@@ -77,15 +77,32 @@ def _periods(dataset: pd.DataFrame, eval_start: str, eval_end: str):
     return is_train, is_eval
 
 
-def har_forecast(dataset: pd.DataFrame, eval_start: str, eval_end: str) -> np.ndarray:
-    """Linear regression on the last day, week and month of log variance."""
+def linear_forecast(
+    dataset: pd.DataFrame, columns: list[str], eval_start: str, eval_end: str
+) -> np.ndarray:
+    """Least squares on ``columns`` for next day's log variance, fitted before ``eval_start``."""
     is_train, is_eval = _periods(dataset, eval_start, eval_end)
-    design = np.column_stack([np.ones(len(dataset)), dataset[HAR_COLUMNS].to_numpy()])
+    design = np.column_stack([np.ones(len(dataset)), dataset[columns].to_numpy()])
     target = dataset["target_log_variance"].to_numpy()
     coefficients = np.linalg.lstsq(design[is_train], target[is_train], rcond=None)[0]
     forecast = np.exp(design @ coefficients)
     actual = dataset["target_variance"].to_numpy()
     return forecast[is_eval] * calibration(actual[is_train], forecast[is_train])
+
+
+def har_forecast(dataset: pd.DataFrame, eval_start: str, eval_end: str) -> np.ndarray:
+    """Linear regression on the last day, week and month of log variance."""
+    return linear_forecast(dataset, HAR_COLUMNS, eval_start, eval_end)
+
+
+def har_with_inputs_forecast(
+    dataset: pd.DataFrame, eval_start: str, eval_end: str
+) -> np.ndarray:
+    """HAR plus the latest day's returns, volume and indicators.
+
+    The linear counterpart of the LSTM with indicators, which sees the same inputs.
+    """
+    return linear_forecast(dataset, HAR_COLUMNS + FEATURE_COLUMNS, eval_start, eval_end)
 
 
 def garch_forecast(dataset: pd.DataFrame, eval_start: str, eval_end: str) -> np.ndarray:
@@ -116,6 +133,7 @@ def comparison_forecasts(dataset: pd.DataFrame, eval_start: str, eval_end: str) 
         "22-day average": dataset["variance_month"].to_numpy()[is_eval],
         "weighted average": dataset["variance_ewma"].to_numpy()[is_eval],
         "HAR": har_forecast(dataset, eval_start, eval_end),
+        "HAR with indicators": har_with_inputs_forecast(dataset, eval_start, eval_end),
         "GARCH": garch_forecast(dataset, eval_start, eval_end),
     }
 

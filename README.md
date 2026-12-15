@@ -5,9 +5,10 @@ indicators, using Keras and TensorFlow.
 
 **Result: none of the networks beats "tomorrow's price equals today's" by more than
 noise.** A chart of predicted prices looks accurate, but the simple guess looks just as
-accurate. Forecasting how large the next move will be works better: an LSTM with
-indicators scores clearly better than the strongest simple method (see
-[Volatility](#volatility)). This is a learning project, not trading or investment advice.
+accurate. Forecasting how large the next move will be works better, but the gain comes
+from the extra inputs, not from the network: a linear model with the same indicators does
+as well as the LSTM (see [Volatility](#volatility)). This is a learning project, not
+trading or investment advice.
 
 ## Results
 
@@ -45,18 +46,23 @@ on training days. Network results are averages over five seeds.
 | 22-day average | 0.603 | 0.678 | 0.136 (0.049 to 0.233) |
 | Weighted average (0.94) | 0.567 | 0.663 | 0.099 (0.034 to 0.178) |
 | HAR | 0.467 | 0.624 | 0 |
+| HAR with indicators | 0.418 | 0.576 | -0.050 (-0.090 to -0.010) |
 | GARCH(1,1) | 0.531 | 0.607 | 0.063 (-0.005 to 0.160) |
 | RNN | 0.461 | 0.620 | -0.006 (-0.029 to 0.017) |
 | LSTM | 0.449 | 0.613 | -0.019 (-0.035 to -0.002) |
 | LSTM with indicators | 0.416 | 0.557 | -0.051 (-0.098 to -0.014) |
 
 - HAR is a linear model on the last day, week and month of variance, and is the hardest
-  simple method to beat here. The LSTM with indicators beats it in each test year, but
-  by little in 2025.
-- HAR sees only past variance, while the LSTM with indicators also sees returns and
-  volume, so the gain may come from those inputs and not from the network. The plain
-  LSTM beats HAR by an interval that only just excludes zero, and seven methods were
+  simple method to beat here. HAR with indicators adds the latest day's returns, volume
+  and indicators, the same inputs as the LSTM with indicators.
+- The LSTM with indicators does no better than that linear model: the difference is
+  -0.002 (interval -0.020 to 0.014). The gain over HAR comes from the inputs, not from the
+  network. The plain LSTM beats HAR by an interval that only just excludes zero, and is
+  not better than the linear model with indicators.
+- The linear model with indicators was added after the first test results had been seen.
+  Its specification was fixed before it was run and nothing was tuned. Eight methods were
   compared with HAR without any adjustment for that.
+- The LSTM sees 60 days of the inputs and the linear model only the latest day.
 - The target is an estimate from four daily prices, not volatility measured from intraday
   data.
 
@@ -83,7 +89,7 @@ on training days. Network results are averages over five seeds.
 | [04](notebooks/04_rnn.ipynb) | RNN and multi-day sequences |
 | [05](notebooks/05_lstm.ipynb) | LSTM and multi-day sequences |
 | [06](notebooks/06_multivariate_lstm.ipynb) | LSTM with indicators, return and up/down labels |
-| [07](notebooks/07_volatility.ipynb) | Next-day variance: HAR, GARCH, RNN and LSTM |
+| [07](notebooks/07_volatility.ipynb) | Next-day variance: HAR, GARCH, linear model with indicators, RNN and LSTM |
 
 ## Run it
 

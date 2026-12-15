@@ -62,6 +62,7 @@ Status: Done. Approved 2026-12-15. Results are in the [README](../README.md#vola
 - **Score:** QLIKE, plus the error in daily volatility percentage points.
 - **Evaluation:** window chosen on 2021-2023 folds, test from 2024, 5 seeds, block bootstrap intervals.
 - **Success:** a network beats HAR only if the interval for the difference excludes zero.
+- **Added later (2026-12-15, at the user's request):** HAR with indicators, a linear model on the same inputs as the LSTM with indicators, to show whether the gain comes from the inputs or the network.
 - **Limits:** the 2024-2026 returns had already been seen; no volatility setting is chosen from that period. The target is an estimate from daily prices.
 
 | # | Deliverable | Verified by | Status |

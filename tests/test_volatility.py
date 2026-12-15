@@ -59,7 +59,10 @@ def test_dataset_values_do_not_use_later_days(prices):
     pd.testing.assert_frame_equal(before.loc[before.index < cut, inputs], after.loc[after.index < cut, inputs])
 
 
-@pytest.mark.parametrize("name", ["same as today", "22-day average", "weighted average", "HAR", "GARCH"])
+@pytest.mark.parametrize(
+    "name",
+    ["same as today", "22-day average", "weighted average", "HAR", "HAR with indicators", "GARCH"],
+)
 def test_forecasts_do_not_use_later_days(prices, dataset, name):
     cut = prices.index[520]
     changed = volatility.build_volatility_dataset(change_after(prices, cut))
@@ -70,6 +73,16 @@ def test_forecasts_do_not_use_later_days(prices, dataset, name):
     assert earlier.any() and not earlier.all()
     np.testing.assert_allclose(before[earlier], after[earlier])
     assert not np.allclose(before[~earlier], after[~earlier])
+
+
+def test_linear_forecast_recovers_an_exact_relationship(dataset):
+    exact = dataset.copy()
+    exact["target_log_variance"] = 0.5 + 2.0 * exact["rsi_14"] - exact["volume_ratio"]
+    exact["target_variance"] = np.exp(exact["target_log_variance"])
+    columns = ["rsi_14", "volume_ratio"]
+    rows = exact[(exact["target_date"] >= START) & (exact["target_date"] < END)]
+    forecast = volatility.linear_forecast(exact, columns, START, END)
+    np.testing.assert_allclose(forecast, rows["target_variance"], rtol=1e-6)
 
 
 def test_garch_recursion_matches_the_library(dataset):
