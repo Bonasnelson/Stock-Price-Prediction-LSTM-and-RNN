@@ -18,7 +18,7 @@ def build_model(
     task: str = "return",
     learning_rate: float = 1e-3,
 ) -> keras.Model:
-    """One recurrent layer and one output: a return, or the chance of a rise."""
+    """One recurrent layer and one output: a number, or the chance of a rise."""
     up = task == "up"
     model = keras.Sequential(
         [
